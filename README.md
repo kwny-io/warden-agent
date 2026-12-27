@@ -476,7 +476,29 @@ problem+json 统一错误码（限流 429 附 `Retry-After`）。
 
 ### CLI
 
+`warden finance` 在本机处理人民币 Excel（.xlsx）和 CSV，无需启动服务或连接模型 API。
+可以生成分录草稿、试算工资、核对银行流水、预审报销、分析账龄、计提折旧、分摊生产成本和预测现金流。
+孤立森林在内存中训练，标出需要抽查的明细。
+查看[离线财务使用说明](./docs/finance.md)和[模拟账表](./src/warden_agent/finance/examples/)。
+
+`warden ledger` 在本地账套中支持 [ERP 文件导入、持续审计、人工复核和现金流预测](./docs/monitor-workflow.md)。参见[第四阶段模拟验收](./docs/monitor-acceptance.md)。
+
+`warden finance-ops` 提供[本地账库检查、在线快照与异机恢复](./docs/resilience-workflow.md)。参见[第五阶段并发和恢复验收](./docs/resilience-acceptance.md)。
+
+第八阶段的 `warden finance-books` 支持总账和三大报表、往来核销、固定资产、薪资计划和规则回放。参见[使用指南](./docs/finance-phase8.md)和[联合验收](./docs/finance-phase8-acceptance.md)。
+
+第九阶段新增离线成本核算、部门预算、智能审计、整改工单与预测。参见[操作指南](./docs/finance-phase9.md)、[联合验收](./docs/finance-phase9-acceptance.md)和[待办清单](./docs/finance-backlog.md)。
+
+第七阶段新增 PostgreSQL 账套、SQLite 迁移、分页增量和加密归档。参见[使用指南](./docs/finance-phase7.md)、[验收报告](./docs/finance-phase7-acceptance.md)及[财务待办](./docs/finance-backlog.md)。
+
+`warden finance-ha` 支持[单机合批写入和两台业务机自动切换](./docs/ha-workflow.md)，自动切换依赖独立仲裁服务。参见[第六阶段验收](./docs/ha-acceptance.md)。
+
 ```bash
+warden finance --demo                           # 查看模拟账的完整报告
+warden finance --excel src/warden_agent/finance/examples/finance.xlsx -i   # 自动识别工作表，连续提问
+warden finance --demo --ask "账龄和现金流预测"    # 查看逾期和未来三个月现金估算
+warden finance --demo --ask "计算工资"           # 逐人试算，核对多发和少发
+warden finance --demo -i                        # 连续提问，如 2026年9月有哪些报销超标
 warden health                                   # 服务健康检查
 warden chat my-run "你好，介绍下自己"              # 对话（触发审批时给出提示）
 warden stream my-run "讲讲多 Agent 协作"           # 流式对话
@@ -489,7 +511,7 @@ warden recover --apply                           # 真正执行一轮恢复（�
 
 审批闭环在命令行同样成立：`chat` 触发审批 → `approvals` 查看队列 → `approve` / `reject` 决策。
 CLI 默认连接 `http://127.0.0.1:8000`，可用 **`WARDEN_SERVER_URL`** 覆盖（⚠️ 不是 `WARDEN_BASE_URL`，
-那是 custom 模型的端点——同名过会导致 CLI 把请求发到模型网关，已拆开）；`coding` 与 `recover`
+那是 custom 模型的端点——同名过会导致 CLI 把请求发到模型网关，已拆开）；`coding`、`finance` 与 `recover`
 为本地命令，不依赖服务。
 
 ### 演示脚本

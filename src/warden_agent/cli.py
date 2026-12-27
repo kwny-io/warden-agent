@@ -9,6 +9,16 @@
   warden health                     健康检查（GET /health/live + /health/ready）
   warden caps                       列出能力（GET /capabilities）
   warden coding "<需求>"             本地编码任务（读代码 → 出 diff → 门禁落地）
+  warden finance --demo             离线财务核算、审计和经营分析（模拟数据）
+  warden finance --excel <表.xlsx>   自动识别工作表并生成本地报告
+  warden payroll --help             本地工资批次、审批与独立银行回单对账
+  warden ledger --help              本地凭证、月报、月结与审计
+  warden finance-books --help       总账、三大报表、往来、资产、薪资计划和规则
+  warden finance-archive --help     加密归档、核查与离线提取
+  warden finance-pg --help          PostgreSQL 财务账套初始化、迁移与并行服务
+  warden finance-vault --help       财务文件与备份加密、解密和换钥
+  warden finance-ha --help          单机合批写入服务、双机仲裁、自动切换与请求重试
+  warden finance-ops --help         财务账库检查、WAL、在线快照和异机恢复
   warden recover                    本地读存档点，输出跨 Run 恢复计划（只判断不执行）
   warden backup [dest]              做一份一致性备份（SQLite 在线备份 API）
   warden backup-pg --dbname X       PostgreSQL 备份（pg_dump -Fc + 产物校验）
@@ -231,6 +241,93 @@ def _cmd_coding(args: argparse.Namespace) -> None:
     print(result.text)
     if result.applied_files:
         print("\n已应用改动的文件:", ", ".join(result.applied_files))
+
+
+def _cmd_finance(args: argparse.Namespace) -> None:
+    """本地财务工具，不连接 Warden 服务或远程模型。"""
+    from warden_agent.finance import build_finance_agent
+
+    if args.interactive and (args.output or args.json):
+        _die("交互模式不能同时导出，请用 --ask 指定要导出的报告", code=2)
+    try:
+        agent = build_finance_agent(
+            journal=args.journal, cashbook=args.cashbook, opening=args.opening, bank=args.bank,
+            bank_account=args.bank_account, claims=args.claims, rules=args.rules,
+            payroll=args.payroll, excel=args.excel, aging=args.aging, assets=args.assets,
+            costs=args.costs, cashflow=args.cashflow, demo=args.demo, as_json=args.json,
+        )
+        if args.interactive:
+            print("离线财务问答。可输入 完整报告、计算工资、账龄、折旧、成本核算、"
+                  "现金流预测、异常检测，输入 退出 结束。")
+            while True:
+                try:
+                    question = input("财务> ").strip()
+                except EOFError:
+                    return
+                if question in ("退出", "exit", "quit"):
+                    return
+                if question:
+                    try:
+                        print(agent.chat(question))
+                    except ValueError as exc:
+                        print(exc, file=sys.stderr)
+        answer = agent.chat(args.ask)
+        if args.output:
+            with args.output.open("x", encoding="utf-8") as file:
+                file.write(answer + "\n")
+            print(f"报告已保存到 {args.output}")
+        else:
+            print(answer)
+    except (OSError, ValueError) as exc:
+        _die(str(exc), code=2)
+
+
+def _cmd_finance_archive(args: argparse.Namespace) -> None:
+    from warden_agent.finance.ha_archive import run_archive
+
+    run_archive(args)
+
+
+def _cmd_finance_pg(args: argparse.Namespace) -> None:
+    from warden_agent.finance.pg_cli import run_pg
+
+    run_pg(args)
+
+
+def _cmd_finance_vault(args: argparse.Namespace) -> None:
+    from warden_agent.finance.vault_cli import run_vault
+
+    run_vault(args)
+
+
+def _cmd_finance_ha(args: argparse.Namespace) -> None:
+    from warden_agent.finance.ha_cli import run_ha
+
+    run_ha(args)
+
+
+def _cmd_finance_ops(args: argparse.Namespace) -> None:
+    from warden_agent.finance.ops_cli import run_ops
+
+    run_ops(args)
+
+
+def _cmd_finance_books(args: argparse.Namespace) -> None:
+    from warden_agent.finance.books_cli import run_books
+
+    run_books(args)
+
+
+def _cmd_ledger(args: argparse.Namespace) -> None:
+    from warden_agent.finance.journal_cli import run_ledger
+
+    run_ledger(args)
+
+
+def _cmd_payroll(args: argparse.Namespace) -> None:
+    from warden_agent.finance.payroll_cli import run_payroll
+
+    run_payroll(args)
 
 
 def _cmd_recover(args: argparse.Namespace) -> None:
@@ -825,6 +922,69 @@ def _build_parser() -> argparse.ArgumentParser:
     p_coding.add_argument("requirement")
     p_coding.add_argument("--workdir", default=".", help="git 仓库根目录（默认当前目录）")
     p_coding.set_defaults(func=_cmd_coding)
+
+    finance = sub.add_parser("finance", help="离线财务核算、审计和经营分析（Excel / CSV）")
+    finance.add_argument("--demo", action="store_true", help="使用内置模拟账表")
+    finance.add_argument("--journal", type=Path, help="凭证分录 CSV")
+    finance.add_argument("--cashbook", type=Path, help="用已分类收支 CSV 生成分录草稿")
+    finance.add_argument("--opening", type=Path, help="导入期初的科目余额 CSV")
+    finance.add_argument("--bank", type=Path, help="单个银行账户的流水 CSV")
+    finance.add_argument("--bank-account", default="银行存款", help="对应账面科目")
+    finance.add_argument("--claims", type=Path, help="报销明细 CSV")
+    finance.add_argument("--rules", type=Path, help="报销制度 CSV")
+    finance.add_argument("--payroll", type=Path, help="工资试算与已发金额核对 CSV")
+    finance.add_argument("--excel", type=Path, help="按表头自动识别 .xlsx 工作簿")
+    finance.add_argument("--aging", type=Path, help="应收应付未结余额 CSV")
+    finance.add_argument("--assets", type=Path, help="固定资产及折旧参数 CSV")
+    finance.add_argument("--costs", type=Path, help="生产批次与当月制造费用 CSV")
+    finance.add_argument("--cashflow", type=Path, help="现金流历史月报 CSV")
+    mode = finance.add_mutually_exclusive_group()
+    mode.add_argument("--ask", default="完整报告", help="如 2026年9月有哪些报销超标")
+    mode.add_argument("-i", "--interactive", action="store_true", help="连续本地问答")
+    finance.add_argument("--json", action="store_true", help="输出结构化报告，含配对明细")
+    finance.add_argument("--output", type=Path, help="新建报告文件，禁止覆盖")
+    finance.set_defaults(func=_cmd_finance)
+
+    from warden_agent.finance.books_cli import configure_books
+    from warden_agent.finance.ha_archive import configure_archive
+    from warden_agent.finance.ha_cli import configure_ha
+    from warden_agent.finance.journal_cli import configure_ledger
+    from warden_agent.finance.ops_cli import configure_ops
+    from warden_agent.finance.payroll_cli import configure_payroll
+    from warden_agent.finance.pg_cli import configure_pg
+    from warden_agent.finance.vault_cli import configure_vault
+
+    archive = sub.add_parser("finance-archive", help="财务仲裁库加密归档和离线核验")
+    configure_archive(archive)
+    archive.set_defaults(func=_cmd_finance_archive)
+
+    pg = sub.add_parser("finance-pg", help="PostgreSQL 财务账套、迁移和并行服务")
+    configure_pg(pg)
+    pg.set_defaults(func=_cmd_finance_pg)
+
+    vault = sub.add_parser("finance-vault", help="财务文件加密与换钥")
+    configure_vault(vault)
+    vault.set_defaults(func=_cmd_finance_vault)
+
+    ha = sub.add_parser("finance-ha", help="单机写入队列与双机自动切换")
+    configure_ha(ha)
+    ha.set_defaults(func=_cmd_finance_ha)
+
+    ops = sub.add_parser("finance-ops", help="本地管理员账库检查、快照和容灾恢复")
+    configure_ops(ops)
+    ops.set_defaults(func=_cmd_finance_ops)
+
+    payroll = sub.add_parser("payroll", help="本地工资批次、审批与独立银行回单对账")
+    configure_payroll(payroll)
+    payroll.set_defaults(func=_cmd_payroll)
+
+    books = sub.add_parser("finance-books", help="总账、三大报表、业务核算和规则回放")
+    configure_books(books)
+    books.set_defaults(func=_cmd_finance_books)
+
+    ledger = sub.add_parser("ledger", help="多账套凭证、月度报表与双人月结")
+    configure_ledger(ledger)
+    ledger.set_defaults(func=_cmd_ledger)
 
     p_recover = sub.add_parser("recover", help="跨 Run 恢复计划（读存档点，只判断不执行）")
     p_recover.add_argument(

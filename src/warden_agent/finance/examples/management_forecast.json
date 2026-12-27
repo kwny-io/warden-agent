@@ -1,0 +1,17 @@
+{
+  "horizon": 3,
+  "season": 12,
+  "window": 3,
+  "cash_accounts": [
+    "银行存款"
+  ],
+  "contracts": [
+    {
+      "id": "HT-1",
+      "month": "2026-10",
+      "revenue": 100000,
+      "cost": 30000,
+      "collection": 60000
+    }
+  ]
+}

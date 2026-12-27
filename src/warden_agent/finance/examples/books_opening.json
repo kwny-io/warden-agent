@@ -1,0 +1,16 @@
+{
+  "lines": [
+    {
+      "account": "银行存款",
+      "kind": "资产",
+      "debit": 2000000,
+      "credit": 0
+    },
+    {
+      "account": "实收资本",
+      "kind": "权益",
+      "debit": 0,
+      "credit": 2000000
+    }
+  ]
+}

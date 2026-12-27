@@ -1,0 +1,64 @@
+{
+  "parties": [
+    {
+      "id": "C1",
+      "name": "演示客户",
+      "side": "AR"
+    },
+    {
+      "id": "S1",
+      "name": "演示供应商",
+      "side": "AP"
+    }
+  ],
+  "invoices": [
+    {
+      "id": "I1",
+      "party": "C1",
+      "day": "2026-09-01",
+      "due": "2026-09-10",
+      "amount": 1500000
+    },
+    {
+      "id": "I2",
+      "party": "S1",
+      "day": "2026-09-02",
+      "due": "2026-10-01",
+      "amount": 30000
+    }
+  ],
+  "payments": [
+    {
+      "id": "P1",
+      "party": "C1",
+      "day": "2026-09-05",
+      "amount": 400000,
+      "allocations": [
+        {
+          "invoice": "I1",
+          "amount": 400000
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "party": "S1",
+      "day": "2026-09-06",
+      "amount": 15000,
+      "allocations": [
+        {
+          "invoice": "I2",
+          "amount": 15000
+        }
+      ]
+    }
+  ],
+  "collections": [
+    {
+      "id": "N1",
+      "invoice": "I1",
+      "day": "2026-09-20",
+      "note": "模拟回访，待确认付款日"
+    }
+  ]
+}

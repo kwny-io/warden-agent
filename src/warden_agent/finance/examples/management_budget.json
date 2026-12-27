@@ -1,0 +1,43 @@
+{
+  "events": [
+    {
+      "id": "B",
+      "type": "set",
+      "day": "2026-09-01",
+      "amount_fen": 500,
+      "department": "一车间",
+      "account": "主营业务成本",
+      "period": "2026-09"
+    },
+    {
+      "id": "R",
+      "type": "reserve",
+      "day": "2026-09-02",
+      "amount_fen": 600,
+      "department": "一车间",
+      "account": "主营业务成本",
+      "period": "2026-09"
+    },
+    {
+      "id": "X",
+      "type": "execute",
+      "day": "2026-09-04",
+      "amount_fen": 334,
+      "voucher": "2026-09/COST-S",
+      "reservation_id": "R",
+      "department": "一车间",
+      "account": "主营业务成本",
+      "period": "2026-09"
+    },
+    {
+      "id": "L",
+      "type": "release",
+      "day": "2026-09-05",
+      "amount_fen": 266,
+      "reservation_id": "R",
+      "department": "一车间",
+      "account": "主营业务成本",
+      "period": "2026-09"
+    }
+  ]
+}

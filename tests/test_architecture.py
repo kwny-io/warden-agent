@@ -9,7 +9,7 @@
   tier 1  能力基元（primitive） : model, tool, policy
   tier 2  核心逻辑（logic）     : store, loop, runtime, memory, skill, credential,
                                  rag, execution, multiagent
-  tier 3  能力汇编（facade）    : mcp, web, agent
+  tier 3  能力汇编（facade）    : mcp, web, agent, finance
   tier 4  应用/演示（app）      : demo
 
 规则：模块只能 import「层级秩 <= 自己」的模块（同层允许）。
@@ -31,7 +31,7 @@ TIER: dict[str, int] = {
     "model": 1, "tool": 1, "policy": 1,
     "store": 2, "loop": 2, "runtime": 2, "memory": 2, "skill": 2,
     "credential": 2, "rag": 2, "execution": 2, "multiagent": 2, "embodiment": 2,
-    "mcp": 3, "web": 3, "agent": 3,
+    "mcp": 3, "web": 3, "agent": 3, "finance": 3,
     "demo": 4, "evals": 4,
 }
 

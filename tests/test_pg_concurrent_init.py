@@ -54,6 +54,7 @@ from warden_agent.store.pg_schema import SCHEMA_INIT_LOCK_KEY
 def _pg_params() -> dict[str, object]:
     return {
         "host": os.environ.get("WARDEN_TEST_PG_HOST", "localhost"),
+        "port": int(os.environ.get("WARDEN_TEST_PG_PORT", os.environ.get("PGPORT", "5432"))),
         "dbname": os.environ.get("WARDEN_TEST_PG_DB", "warden"),
         "user": os.environ.get("WARDEN_TEST_PG_USER", "postgres"),
         "password": os.environ.get("WARDEN_TEST_PG_PASSWORD", ""),
@@ -259,6 +260,19 @@ _SQLITE_EXEMPT: dict[str, set[str] | None] = {
     # 整个文件都是 SQLite 实现
     "store/sqlite.py": None,
     "rag/knowledge.py": None,
+    # 仲裁、快照和本地建账只使用 SQLite。
+    "finance/arbiter.py": {"Arbiter._cache", "Arbiter.initialize"},
+    "finance/ha_node.py": {"seed"},
+    "finance/workflow.py": {"init_book"},
+    # 下列建表语句可在 SQLite 直接执行。PG 的 PgSession 在正常业务中拒绝或
+    # 跳过 DDL，仅 install_schema 在 serialized_schema_init 内实际建表。
+    "finance/ha_dispatch.py": {"_apply"},
+    "finance/batches.py": {"init_batches"},
+    "finance/controls.py": {"init_controls"},
+    "finance/delivery.py": {"init_delivery"},
+    "finance/journal_controls.py": {"init_journal_controls"},
+    "finance/journal_store.py": {"init_journal"},
+    "finance/risk_store.py": {"init_risks"},
     # 这两种是"同一个文件里既有 PG 实现又有 SQLite 实现"，所以只能精确到函数
     "web/audit.py": {"SqliteAuditStore._init"},
     "memory/store.py": {"SqliteMemoryStore._init"},
@@ -355,7 +369,9 @@ def test_PG侧的建表语句都必须走唯一入口() -> None:
 
     # 先证明这次扫描**不是空跑**：三个 PG 存储都必须被扫到（否则断言恒真）
     by_file = {rel for rel, _owner, _guarded in sites}
-    for expected in ("store/postgres.py", "memory/store.py", "web/audit.py"):
+    for expected in (
+        "store/postgres.py", "memory/store.py", "web/audit.py", "finance/pg_schema.py"
+    ):
         assert expected in by_file, (
             f"扫描没在 {expected} 里找到任何 DDL 字面量——扫描本身失效了"
             f"（找到的文件：{sorted(by_file)}）"

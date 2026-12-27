@@ -1,0 +1,173 @@
+{
+  "branches": {
+    "dev": {
+      "conclusion": "success",
+      "created_at": "2026-10-24T08:11:54Z",
+      "event": "push",
+      "head_branch": "dev",
+      "head_sha": "81881564207667817b732786449092dfd222eacb",
+      "jobs": [
+        {
+          "conclusion": "success",
+          "databaseId": 120822686358,
+          "name": "container",
+          "status": "completed",
+          "steps": 7
+        },
+        {
+          "conclusion": "success",
+          "databaseId": 120822686193,
+          "name": "evals-real",
+          "status": "completed",
+          "steps": 9
+        },
+        {
+          "conclusion": "skipped",
+          "databaseId": 120822686878,
+          "name": "image-signing",
+          "status": "completed",
+          "steps": 0
+        },
+        {
+          "conclusion": "success",
+          "databaseId": 120822686304,
+          "name": "migration",
+          "status": "completed",
+          "steps": 11
+        },
+        {
+          "conclusion": "success",
+          "databaseId": 120822686285,
+          "name": "quality",
+          "status": "completed",
+          "steps": 27
+        },
+        {
+          "conclusion": "success",
+          "databaseId": 120822686035,
+          "name": "sbom",
+          "status": "completed",
+          "steps": 6
+        },
+        {
+          "conclusion": "success",
+          "databaseId": 120822686148,
+          "name": "security",
+          "status": "completed",
+          "steps": 13
+        },
+        {
+          "conclusion": "skipped",
+          "databaseId": 120822686649,
+          "name": "变异测试（${{ matrix.shard }}）",
+          "status": "completed",
+          "steps": 0
+        }
+      ],
+      "not_started_reason": null,
+      "picked_run_id": 40077091382,
+      "run_id": 40077091382,
+      "runs": [
+        {
+          "conclusion": "success",
+          "created_at": "2026-10-24T08:11:54Z",
+          "event": "push",
+          "run_id": 40077091382,
+          "status": "completed",
+          "url": "https://github.com/kwny-io/warden-agent/actions/runs/40077091382"
+        }
+      ],
+      "started": true,
+      "status": "completed",
+      "url": "https://github.com/kwny-io/warden-agent/actions/runs/40077091382",
+      "workflow": "CI"
+    },
+    "master": {
+      "conclusion": "success",
+      "created_at": "2026-10-24T08:11:54Z",
+      "event": "push",
+      "head_branch": "master",
+      "head_sha": "81881564207667817b732786449092dfd222eacb",
+      "jobs": [
+        {
+          "conclusion": "success",
+          "databaseId": 120822686287,
+          "name": "container",
+          "status": "completed",
+          "steps": 7
+        },
+        {
+          "conclusion": "success",
+          "databaseId": 120822686142,
+          "name": "evals-real",
+          "status": "completed",
+          "steps": 9
+        },
+        {
+          "conclusion": "skipped",
+          "databaseId": 120822687206,
+          "name": "image-signing",
+          "status": "completed",
+          "steps": 0
+        },
+        {
+          "conclusion": "success",
+          "databaseId": 120822686326,
+          "name": "migration",
+          "status": "completed",
+          "steps": 11
+        },
+        {
+          "conclusion": "success",
+          "databaseId": 120822686310,
+          "name": "quality",
+          "status": "completed",
+          "steps": 27
+        },
+        {
+          "conclusion": "success",
+          "databaseId": 120822686291,
+          "name": "sbom",
+          "status": "completed",
+          "steps": 6
+        },
+        {
+          "conclusion": "success",
+          "databaseId": 120822686327,
+          "name": "security",
+          "status": "completed",
+          "steps": 13
+        },
+        {
+          "conclusion": "skipped",
+          "databaseId": 120822686786,
+          "name": "变异测试（${{ matrix.shard }}）",
+          "status": "completed",
+          "steps": 0
+        }
+      ],
+      "not_started_reason": null,
+      "picked_run_id": 40077091428,
+      "run_id": 40077091428,
+      "runs": [
+        {
+          "conclusion": "success",
+          "created_at": "2026-10-24T08:11:54Z",
+          "event": "push",
+          "run_id": 40077091428,
+          "status": "completed",
+          "url": "https://github.com/kwny-io/warden-agent/actions/runs/40077091428"
+        }
+      ],
+      "started": true,
+      "status": "completed",
+      "url": "https://github.com/kwny-io/warden-agent/actions/runs/40077091428",
+      "workflow": "CI"
+    }
+  },
+  "fetched_at": "2026-12-27T22:32:34Z",
+  "repo": "kwny-io/warden-agent",
+  "schema": "warden-ci-evidence/1",
+  "sha": "81881564207667817b732786449092dfd222eacb",
+  "source": "gh run list/view --json 的机械摘录（勿手改；重取用 scripts/ci_evidence.py fetch）"
+}

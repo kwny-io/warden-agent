@@ -1,0 +1,62 @@
+{
+  "events": [
+    {
+      "id": "P",
+      "day": "2026-08-01",
+      "type": "purchase",
+      "sku": "MAT",
+      "qty": 10,
+      "amount": 1001
+    },
+    {
+      "id": "I",
+      "day": "2026-08-02",
+      "type": "issue",
+      "sku": "MAT",
+      "qty": 6,
+      "order": "A"
+    },
+    {
+      "id": "M",
+      "day": "2026-08-03",
+      "type": "pool",
+      "pool": "共同",
+      "amount": 101
+    },
+    {
+      "id": "D",
+      "day": "2026-08-04",
+      "type": "allocate",
+      "pool": "共同",
+      "targets": {
+        "pool:车间": 2,
+        "order:B": 1
+      }
+    },
+    {
+      "id": "D2",
+      "day": "2026-08-05",
+      "type": "allocate",
+      "pool": "车间",
+      "targets": {
+        "order:A": 1
+      }
+    },
+    {
+      "id": "F",
+      "day": "2026-09-02",
+      "type": "finish",
+      "order": "A",
+      "sku": "PRODUCT",
+      "qty": 2
+    },
+    {
+      "id": "S",
+      "day": "2026-09-03",
+      "type": "sale",
+      "sku": "PRODUCT",
+      "qty": 1,
+      "amount": 900
+    }
+  ]
+}

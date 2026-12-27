@@ -17,6 +17,9 @@ dependencies = [
     "openai>=1.30",
     "pydantic>=2.0",
     "cryptography>=42",
+    # 本地读取财务工作簿，禁用外部实体，保留纯 Python 部署。
+    "openpyxl>=3.1.5,<4",
+    "defusedxml>=0.7.1",
     # Windows 沙箱的资源限制走 Windows Job Object（见 execution/_platform.py 的
     # _make_win32_limiter），需要 pywin32 提供的 win32job。此前没声明——
     # 系统里恰好装着才没暴露；照 lock 从零装的环境里会直接 ModuleNotFoundError。
@@ -110,7 +113,7 @@ strict = true
 # [import-not-found] 立刻红；CI 没装 mujoco，mujoco_sim.py 的 [import-untyped] 立刻红）。
 # 所以按模块统一在配置层关掉缺失导入检查，源码里不再写 inline ignore。
 [[tool.mypy.overrides]]
-module = ["boto3", "botocore", "serial", "mujoco"]
+module = ["boto3", "botocore", "serial", "mujoco", "openpyxl.*"]
 ignore_missing_imports = true
 
 [tool.coverage.run]

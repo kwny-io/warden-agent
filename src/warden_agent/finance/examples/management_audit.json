@@ -1,0 +1,48 @@
+{
+  "parties": [
+    {
+      "id": "S1",
+      "kind": "supplier",
+      "name": "甲供应商",
+      "owner": "group1"
+    },
+    {
+      "id": "C1",
+      "kind": "customer",
+      "name": "乙客户",
+      "owner": "group1"
+    }
+  ],
+  "invoices": [
+    {
+      "id": "I1",
+      "party": "S1",
+      "number": "NO0001",
+      "day": "2026-09-02",
+      "amount_fen": 12000
+    },
+    {
+      "id": "I2",
+      "party": "S1",
+      "number": "NO0001",
+      "day": "2026-09-03",
+      "amount_fen": 12000
+    }
+  ],
+  "transfers": [
+    {
+      "id": "T1",
+      "from": "C1",
+      "to": "S1",
+      "day": "2026-09-01",
+      "amount_fen": 15000
+    },
+    {
+      "id": "T2",
+      "from": "S1",
+      "to": "C1",
+      "day": "2026-09-02",
+      "amount_fen": 14900
+    }
+  ]
+}

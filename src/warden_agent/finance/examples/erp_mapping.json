@@ -1,0 +1,30 @@
+{
+  "system": "local_erp",
+  "columns": {
+    "book": "账套",
+    "id": "来源单号",
+    "day": "业务日期",
+    "number": "凭证号",
+    "account": "科目编码",
+    "debit": "借方金额",
+    "credit": "贷方金额"
+  },
+  "accounts": {
+    "001": {
+      "account": "银行存款",
+      "kind": "资产"
+    },
+    "002": {
+      "account": "服务收入",
+      "kind": "收入"
+    },
+    "003": {
+      "account": "办公费",
+      "kind": "费用"
+    },
+    "004": {
+      "account": "租赁费",
+      "kind": "费用"
+    }
+  }
+}

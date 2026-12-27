@@ -214,6 +214,8 @@ jobs:
           echo "推前形状判据范围：${base}..${tip}"
           uv run --frozen python scripts/check_delivery_push.py --base "${base}" --tip "${tip}"
       - name: Pytest（含覆盖率门槛）
+        env:
+          WARDEN_FINANCE_TEST_DSN: "host=127.0.0.1 port=5432 dbname=warden user=postgres"
         # `-rs` 让跳过原因也打进日志：CI 里"跳过"和"通过"看起来一样绿，
         # 不写原因就没法判断是不是该跑的被静默跳过了。
         # `--cov` 同时**执行覆盖率门禁**：`fail_under` 配在 pyproject.toml（单一事实源，

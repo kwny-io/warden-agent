@@ -1,0 +1,22 @@
+{
+  "assets": [
+    {
+      "id": "A1",
+      "name": "模拟办公设备",
+      "day": "2026-09-03",
+      "cost": 120000,
+      "residual": 0,
+      "months": 12,
+      "start": "2026-09"
+    }
+  ],
+  "events": [
+    {
+      "id": "CHK01",
+      "asset": "A1",
+      "day": "2026-09-25",
+      "type": "inventory",
+      "found": true
+    }
+  ]
+}
