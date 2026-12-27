@@ -15,7 +15,7 @@ dependencies = [
     "fastapi>=0.110",
     "uvicorn>=0.29",
     "openai>=1.30",
-    "pydantic>=2.0",
+    "pydantic>=2.14.0",
     "cryptography>=42",
     # 本地读取财务工作簿，禁用外部实体，保留纯 Python 部署。
     "openpyxl>=3.1.5,<4",
