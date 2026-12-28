@@ -1,16 +1,15 @@
 """在 SQLite 临时账套和指定 PostgreSQL 随机模式上运行相同的制单复核链。"""
 
 import json
-import os
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
-from uuid import uuid4
 
 import pytest
+from tests.finance_pg_helpers import _HAS_PG, finance_pg
 
 from warden_agent.finance.books_service import BooksService
 from warden_agent.finance.journal_store import vouchers
@@ -70,23 +69,12 @@ def books(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[_Books]:
         init_book(env.path, BOOK, env.keys, "制单甲", "复核乙", "审计丙")
         yield env
         return
-    dsn = os.environ.get("WARDEN_FINANCE_TEST_DSN")
-    if not dsn:
-        pytest.skip("需要专用 WARDEN_FINANCE_TEST_DSN")
-    pytest.importorskip("psycopg")
-    import psycopg
-    from psycopg import sql
-
-    schema = "test_phase9_" + uuid4().hex
-    ident = sql.Identifier(schema)
-    with psycopg.connect(dsn, autocommit=True) as admin:
-        admin.execute(sql.SQL("CREATE SCHEMA {}").format(ident))
-        try:
-            env.pg = PgFinance(dsn, schema)
-            env.pg.initialize(BOOK, env.keys, "制单甲", "复核乙", "审计丙")
-            yield env
-        finally:
-            admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(ident))
+    if not _HAS_PG:
+        pytest.skip("需要可用的 PostgreSQL 测试库")
+    with finance_pg("test_phase9_") as database:
+        env.pg = database
+        database.initialize(BOOK, env.keys, "制单甲", "复核乙", "审计丙")
+        yield env
 
 
 def _cash(day: str, number: str = "收") -> CsvUpload:

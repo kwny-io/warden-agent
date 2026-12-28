@@ -7,6 +7,7 @@ import importlib
 import json
 import os
 import stat
+import sys
 from contextlib import closing
 from pathlib import Path
 from typing import Any
@@ -187,12 +188,16 @@ def test_io_failure_no_plaintext_publication(
     assert "sensitive" not in capsys.readouterr().err
 
 
-@pytest.mark.skipif(os.name != "nt", reason="Windows 访问控制")
 def test_private_key_acl(tmp_path: Path) -> None:
-    api = importlib.import_module("win32api")
-    sec = importlib.import_module("win32security")
     key = tmp_path / "独立加密钥匙"
     _run("keygen", "--output", key)
+    if sys.platform != "win32":
+        info = key.stat()
+        assert info.st_uid == os.geteuid()
+        assert stat.S_IMODE(info.st_mode) == 0o600
+        return
+    api = importlib.import_module("win32api")
+    sec = importlib.import_module("win32security")
     with closing(sec.OpenProcessToken(api.GetCurrentProcess(), sec.TOKEN_QUERY)) as token:
         sid = sec.ConvertSidToStringSid(sec.GetTokenInformation(token, sec.TokenUser)[0])
     sd = sec.GetFileSecurity(str(key), sec.DACL_SECURITY_INFORMATION)
@@ -204,10 +209,20 @@ def test_private_key_acl(tmp_path: Path) -> None:
     }
 
 
-@pytest.mark.skipif(os.name != "nt", reason="Windows 访问控制")
 def test_missing_acl_blocks_before_key_write(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    if sys.platform != "win32":
+        # 实际打开一个权限过宽的文件，必须在写入任何字节前关闭并拒绝。
+        target = tmp_path / "stage"
+        fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        os.fchmod(fd, 0o640)
+        with pytest.raises(VaultError, match="权限"):
+            vault_cli._write(fd, b"dummy")
+        assert target.read_bytes() == b""
+        with pytest.raises(OSError):
+            os.fstat(fd)
+        return
     files = importlib.import_module("win32file")
     sec = importlib.import_module("win32security")
     wrote = False

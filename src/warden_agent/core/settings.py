@@ -216,6 +216,20 @@ ENV_SPECS: tuple[EnvSpec, ...] = (
         note="任何 GET /status/<随机 id> 都会建一个 AgentSession；不透顶的话内存可无界增长。"
              "到上限按 LRU 淘汰最久未访问的会话（淘汰时关闭会话对象）",
     ),
+    # ---- 财务账套与容灾 ----
+    EnvSpec(
+        "WARDEN_FINANCE_MAX_IMAGE_MIB", "财务主备单份还原镜像的大小上限（MiB）",
+        "finance/ha_node.py", ("finance/ha_node.py",),
+        default="256", kind="int",
+        note="允许 64 至 768 的整数。主备、仲裁和归档进程需在启动前统一设置。",
+    ),
+    EnvSpec(
+        "WARDEN_FINANCE_PG_DSN", "财务账套的 PostgreSQL 连接串或 libpq 服务配置",
+        "finance/pg_cli.py", ("finance/pg_cli.py", "finance/books_cli.py"),
+        sensitive=True,
+        note="财务数据库管理命令和指定 PostgreSQL 模式的核算命令共用。"
+             "连接串可能含口令，须安全注入，禁止写入日志。",
+    ),
     # ---- 限流与配额（入站 / 出站 两个方向）----
     EnvSpec(
         "WARDEN_RATE_LIMIT", "【入站】每调用者速率，`次数/窗口秒数`",

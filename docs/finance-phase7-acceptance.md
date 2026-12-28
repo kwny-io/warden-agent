@@ -52,7 +52,7 @@
 
 ## 复验
 
-在项目根目录使用安装了开发依赖、postgres 扩展和 PG 客户端工具的环境。仅对专用临时测试数据库设置 `WARDEN_FINANCE_TEST_DSN`。仓库原有 PG 测试另外读取 `WARDEN_TEST_PG_HOST`、`WARDEN_TEST_PG_PORT`、`WARDEN_TEST_PG_DB`、`WARDEN_TEST_PG_USER`、`WARDEN_TEST_PG_PASSWORD`。请勿把口令写入仓库。
+在项目根目录使用安装了开发依赖、postgres 扩展和 PG 客户端工具的环境。复验时将[仓库统一的 PostgreSQL 测试参数](../tests/test_postgres_integration.py)指向专用临时测试数据库，明确配置主机、端口、库名、用户和口令。财务测试与其他集成测试共用该连接配置。请勿把口令写入仓库。
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"

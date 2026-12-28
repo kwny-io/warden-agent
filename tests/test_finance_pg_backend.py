@@ -1,9 +1,8 @@
-"""使用独立临时 PostgreSQL 模式验证生产调度入口，不回退连接到默认数据库。"""
+"""使用仓库统一的 PostgreSQL 测试库和独立临时模式验证生产调度入口。"""
 
 from __future__ import annotations
 
 import base64
-import os
 import sqlite3
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -11,9 +10,9 @@ from pathlib import Path
 from threading import Barrier
 from time import monotonic, sleep
 from typing import Any, cast
-from uuid import uuid4
 
 import pytest
+from tests.finance_pg_helpers import _HAS_PG, finance_pg
 
 from warden_agent.finance import delivery, ha_dispatch, risk_store
 from warden_agent.finance.journal_service import Journal
@@ -26,22 +25,10 @@ MONTH = "2026-09"
 
 @pytest.fixture
 def pg() -> Iterator[PgFinance]:
-    dsn = os.environ.get("WARDEN_FINANCE_TEST_DSN")
-    if not dsn:
-        pytest.skip("未配置专用 WARDEN_FINANCE_TEST_DSN")
-    pytest.importorskip("psycopg")
-    import psycopg
-    from psycopg import sql
-
-    schema = "warden_test_fin_" + uuid4().hex
-    name = sql.Identifier(schema)
-    with psycopg.connect(dsn) as conn:
-        conn.execute(sql.SQL("CREATE SCHEMA {}").format(name))
-    try:
-        yield PgFinance(dsn, schema)
-    finally:
-        with psycopg.connect(dsn) as conn:
-            conn.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(name))
+    if not _HAS_PG:
+        pytest.skip("需要可用的 PostgreSQL 测试库")
+    with finance_pg("warden_test_fin_") as database:
+        yield database
 
 
 def _init(pg: PgFinance, directory: Path, book: str = "甲") -> bytes:

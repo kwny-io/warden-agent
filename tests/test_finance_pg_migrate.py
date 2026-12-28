@@ -1,21 +1,18 @@
-"""可用 WARDEN_FINANCE_TEST_DSN 指定隔离测试库。每个测试只使用自己的随机模式。"""
+"""使用仓库统一的 PostgreSQL 测试配置。每个测试只使用自己的随机模式。"""
 
 from __future__ import annotations
 
 import base64
 import hashlib
-import os
 import sqlite3
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
 from threading import Barrier
-from uuid import uuid4
 
-import psycopg
 import pytest
-from psycopg import sql
+from tests.finance_pg_helpers import _HAS_PG, finance_pg
 
 from warden_agent.finance import health, replica
 from warden_agent.finance.delivery import enqueue
@@ -32,16 +29,10 @@ MONTH = "2026-09"
 
 @pytest.fixture
 def pg() -> Iterator[PgFinance]:
-    dsn = os.environ.get("WARDEN_FINANCE_TEST_DSN")
-    if not dsn:
-        pytest.skip("需要独立的 WARDEN_FINANCE_TEST_DSN")
-    schema = "migrate_" + uuid4().hex
-    with psycopg.connect(dsn, autocommit=True) as admin:
-        admin.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
-        try:
-            yield PgFinance(dsn, schema)
-        finally:
-            admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))
+    if not _HAS_PG:
+        pytest.skip("需要可用的 PostgreSQL 测试库")
+    with finance_pg("migrate_") as database:
+        yield database
 
 
 @pytest.fixture

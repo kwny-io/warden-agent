@@ -224,7 +224,9 @@ def audit_branch(branch: str) -> tuple[str, list[Finding]]:
     """
     raw_sha = _gh("api", f"repos/{REPO}/branches/{branch}", "--jq", ".commit.sha")
     tip_sha = str(raw_sha).strip().strip('"')
-    runs = _gh("run", "list", "--branch", branch, "--limit", "20",
+    # 先在服务端限定分支、提交与触发事件，避免定时运行把目标推送挤出查询窗口。
+    runs = _gh("run", "list", "--branch", branch, "--workflow", "ci.yml",
+               "--event", "push", "--commit", tip_sha, "--limit", "20",
                "--json", "databaseId,headSha,status,conclusion,event,url,createdAt")
     where = f"{branch}@{tip_sha[:7]}"
     run = select_tip_run(tip_sha, runs)

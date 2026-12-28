@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import base64
 import json
-import os
 import sqlite3
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -12,9 +11,9 @@ from pathlib import Path
 from threading import Barrier
 from time import monotonic, sleep
 from typing import Any, cast
-from uuid import uuid4
 
 import pytest
+from tests.finance_pg_helpers import _HAS_PG, finance_pg, finance_pg_dsn
 
 from warden_agent import cli
 from warden_agent.finance import health, replica
@@ -31,21 +30,10 @@ AS_OF = "2026-09-30"
 
 @pytest.fixture
 def pg() -> Iterator[PgFinance]:
-    dsn = os.environ.get("WARDEN_FINANCE_TEST_DSN")
-    if not dsn:
-        pytest.skip("需要专用 WARDEN_FINANCE_TEST_DSN")
-    pytest.importorskip("psycopg")
-    import psycopg
-    from psycopg import sql
-
-    schema = "test_books_" + uuid4().hex
-    name = sql.Identifier(schema)
-    with psycopg.connect(dsn, autocommit=True) as admin:
-        admin.execute(sql.SQL("CREATE SCHEMA {}").format(name))
-        try:
-            yield PgFinance(dsn, schema)
-        finally:
-            admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(name))
+    if not _HAS_PG:
+        pytest.skip("需要可用的 PostgreSQL 测试库")
+    with finance_pg("test_books_") as database:
+        yield database
 
 
 def test_pg_salary_cli_and_reports(
@@ -56,7 +44,7 @@ def test_pg_salary_cli_and_reports(
 ) -> None:
     keys = tmp_path / "keys"
     pg.initialize(BOOK, keys, "模拟制单", "模拟复核", "模拟审计")
-    monkeypatch.setenv("WARDEN_FINANCE_PG_DSN", os.environ["WARDEN_FINANCE_TEST_DSN"])
+    monkeypatch.setenv("WARDEN_FINANCE_PG_DSN", finance_pg_dsn())
     ex = Path(__file__).parents[1] / "src/warden_agent/finance/examples"
 
     def run(*args: str) -> dict[str, Any]:

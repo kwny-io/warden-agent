@@ -86,6 +86,9 @@ def _windows_publish(output: Path, data: bytes) -> None:
 
 def _write(fd: int, data: bytes) -> None:
     with os.fdopen(fd, "wb") as stream:
+        # 在同一文件描述符上复核实际权限，拒绝向组或其他用户可访问的文件写入。
+        if os.fstat(stream.fileno()).st_mode & 0o077:
+            raise VaultError("输出文件权限不安全")
         if stream.write(data) != len(data):
             raise OSError("文件写入不完整")
         stream.flush()

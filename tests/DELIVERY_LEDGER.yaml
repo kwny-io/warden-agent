@@ -575,6 +575,24 @@ rows:
       本行仅记录该提交的两次推送，后续定时任务不在本行验收范围。
 
 
+# 第七至九阶段首次合并交付。首次 CI 结论原样保留，后续复核填写实际修复提交。
+  - sha: 111626a87f2e09acc7bc61376ab1520765bd854d
+    tree: e7e74079213fa579862f5c1f4beb900cf2c43a7a
+    attestation: git-only
+    frozen_proof: none
+    run: 52190829713
+    verdict: red
+    red_why: >-
+      master 的首次 push 中 quality 失败。两条定时触发器复核过期、财务环境变量登记不全、
+      文档混用测试参数及 PostgreSQL 测试未共用连接判据。另从该次 junit 发现 Linux
+      跳过了两条 Windows 文件权限用例。其余五个核心任务通过。本次只更新 master。
+    fixed_by: 未修
+    review_by: 2027-01-03
+    note: >-
+      由本次修复提交携带这一行。待取得该提交的实际 CI 结果，下一次交付再回填结清者。
+      无同提交的 dev 推送，不生成双分支成功凭据。
+
+
 # 第八十一批：历史上才补的回执必须显式声明（守卫 tests/test_delivery_receipts.py 会核）。
 # 声明了也不是白名单——切点（第一份 backfill 之外回执的入库提交）之后的回执不许走回填。
 backfill_receipts:

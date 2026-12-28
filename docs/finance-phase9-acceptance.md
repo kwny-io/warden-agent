@@ -34,7 +34,7 @@
 | 银行与附件 | [调节表](../tests/test_finance_bank_register.py)及联合测试覆盖制单核对、复核归档、防重复、历史补入拦截、未达项下期清账及附件去重。月结测试另验证漏提折旧时拒绝结账。 |
 | 双库与接管 | [SQLite 和 PostgreSQL 配对](../tests/test_finance_phase9_pg.py)覆盖跨年结转、开放期冲销、成本预算和档案回放。[双机服务](../tests/test_finance_books_ha.py)覆盖本机 ASGI、请求上限、异常配置、回执丢失及接管重试。 |
 
-在项目根目录运行下列 PowerShell 命令。先配置隔离的 PostgreSQL 测试实例、`WARDEN_FINANCE_TEST_DSN` 和该实例的 `PGPORT`，不要指向业务库。环境缺失会导致数据库测试跳过。临时目录每次使用新名称。
+在项目根目录运行下列 PowerShell 命令。先按[统一的测试参数](../tests/test_postgres_integration.py)配置隔离的 PostgreSQL 实例，将 `PGPORT` 设为该实例的端口。不要指向业务库。环境缺失会导致数据库测试跳过。临时目录每次使用新名称。
 
 ```powershell
 $base = Join-Path ([IO.Path]::GetTempPath()) ('warden-verify-' + [guid]::NewGuid().ToString('N'))

@@ -68,6 +68,29 @@ def _push_run(**over: Any) -> dict[str, Any]:
 
 
 # ── 1. 反向对照：全绿时一条发现都不该有 ────────────────────────────────────────
+def test_查询分支提交前排除定时工作流(monkeypatch: pytest.MonkeyPatch) -> None:
+    tip = "a" * 40
+
+    def respond(*args: str) -> Any:
+        if args[0] == "api":
+            return tip
+        if args[:2] == ("run", "list"):
+            for opt, value in (
+                ("--workflow", "ci.yml"),
+                ("--branch", "master"),
+                ("--event", "push"),
+                ("--commit", tip),
+            ):
+                assert opt in args and args[args.index(opt) + 1] == value
+            return [_push_run(databaseId=123)]
+        assert args[:3] == ("run", "view", "123")
+        return {"jobs": GREEN_JOBS}
+
+    monkeypatch.setattr(audit, "_gh", respond)
+    label, found = audit.audit_branch("master")
+    assert not found and "123" in label
+
+
 def test_分支tip全绿_一条发现都没有() -> None:
     assert audit.audit_run("dev@a" * 1, _push_run(), GREEN_JOBS) == []
 

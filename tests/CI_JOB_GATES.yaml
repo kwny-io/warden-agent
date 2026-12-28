@@ -72,8 +72,8 @@ entries:
       `0 3 * * 1`）。按本条 `runs_on_note` 原先自己写下的条件（「等 trigger 修好再把 `schedule`
       加回这一行」），现在加回。⚠️ 但这次**响的是 cron 的调度，不是那 4 个分片**：所有 job
       `steps=0`，被 GitHub 计费拦下（配额用尽），所以「`schedule` 上跑过变异测试」这件事
-      **仍然没有任何一次成功证据**——`min_score` 至今只在 2026-09-29/30 的本机/容器实测过。
-      这一行的 `runs_on` 现在记的是「事件会到达」，不是「结论可信」。
+      截至当时仍没有成功证据。此前仅在 2026-09-29/30 以本机和容器实测过 `min_score`。
+      2026-12-21 的定时运行 `50773824741` 中，四个变异测试分片均成功。整个运行因 `quality` 失败。
     not_run_on: [push, pull_request]
     why: >
       变异测试要跑 4 个分片、每个分片都要把源码逐个突变后重跑测试——放每次 push 上会把
@@ -166,7 +166,7 @@ step_gates:
 #
 # 为什么需要这一层：`schedule` 这类触发器的缺席**没有任何本地痕迹**——没有 run、没有日志、
 # 没有红色，什么都没有，而 `on:` 块在文件里照样好看。本仓已经吃过一次：cron 写在 `dev` 上，
-# 默认分支是 `master`，于是“每周一 03:00 的体检”从 2026-09-22 至今**一次都没发生过**，
+# 默认分支是 `master`，于是“每周一 03:00 的体检”从 2026-09-22 至 2026-10-07 **一次都没发生过**，
 # 而 `docs/operations.md` 与下面的 `runs_on` 都把它当“会跑”在引用。
 #
 # 三层的关系：job 级管“哪些 job 在什么事件下不跑”，step 级管“哪一步自己决定不跑”，
@@ -196,8 +196,8 @@ triggers:
     # or your spending limit needs to be increased`——私有仓 2000 分钟/月的配额用尽。
     # 这条要留的原样事实是：**cron 会被求值 ≠ cron 的结论可信**。原先 `last_observed_fire: never`
     # 会让下一个人以为「还没等到机会」，于是往默认分支上再修一遍——白做。
-    last_observed_fire: 2026-10-19
-    last_checked: 2026-10-22
+    last_observed_fire: 2026-12-21
+    last_checked: 2026-12-28
     first_possible_fire: 2026-10-19
     root_cause: >
       第八十五批订正（2026-10-15 实测）：**原来那句「永远不会被求值」已不成立，不要照着它动手。**
@@ -217,20 +217,14 @@ triggers:
       事件还没到点时就把台账变红，把人赶去 `gh run list` 空跑一趟——假信号只是换了方向。
       已改成 `first < today`（越过一天才算真的对不上），并用同日/隔日两个合成用例钉住。
     unblock: >
-      原来的两条路（改默认分支为 `dev` / 手工把 `schedule:` 同步到 master）**都已经不需要了**：默认分支上
-      现在就是最新版 CI（只差 4 个提交，都是台账/文档层的改动），两个分支也无分叉。
-      第一次求值 = **2026-10-19（周一）03:00 UTC**。从那一刻起要盯的是两件**新**事：
-      (1) 它到底响没响（`gh run list --event schedule --limit 5`）——响过之后本条目要把 `last_observed_fire`
-      从 `never` 改掉，并把 `mutation` 的 `runs_on` 加回 `schedule`；
-      (2) **四个分片的 `min_score` 从未在 CI 上验过**（依据是 2026-09-29/30 的本机/容器实测基线）。
-      响了但分数不达标 = 变异门禁第一次运行就红，而本仓 CI 注释自己写着「没人等的门禁最后一定会被关掉」
-      ⇒ 那才是真风险，不是「它不会响」。
+      默认分支 `master` 已包含定时工作流。原先建议的改默认分支或手动同步调度配置均已无需执行。
+      2026-10-19 首次调度，2026-12-21 已有四个变异测试分片均通过的证据。
+      下次复核在 2026-12-28 03:00 UTC 的调度窗口后进行，留出排队时间，并复查质量检查结果。
     how_to_verify: >-
-      gh run list --event schedule --limit 5 --json databaseId,conclusion,createdAt（空数组 ⇒ 还没响过）
-      ；git grep -n "cron" origin/master -- .github/workflows/ci.yml（默认分支那份现在带 cron）
-      ；gh api "repos/kwny-io/warden-agent/contents/.github/workflows/ci.yml?ref=master"（看默认分支那份的
-      size 与内容：2026-10-08 是 561 字节的 9 月存根，2026-10-15 是 42880 字节的全量）
-    review_by: 2026-10-26
+      用 `gh run list -R kwny-io/warden-agent --workflow ci.yml --event schedule --limit 10
+      --json databaseId,createdAt,headBranch,headSha,status,conclusion` 核对触发时间和结论。
+      用 `gh run view -R kwny-io/warden-agent RUN_ID --json jobs` 查看各分片及失败步骤。
+    review_by: 2026-12-29
     added: 2026-09-22
     evidence: >
       2026-10-07 实测（全部命令可复现）：全仓 run 按事件分组 = {dynamic: 1, push: 66, workflow_dispatch: 2}
@@ -260,6 +254,11 @@ triggers:
       第一次机会是 2026-10-19 ⇒ 这**不是**缺陷，只是还没轮到）。
       另：本机 `git ls-remote origin` 这次失败（`schannel: server closed abruptly`），所以 master 的 sha 取自
       更早一次成功的 ls-remote（`17cd5e5c…`）与 `gh api` 的内容复核。
+      2026-12-28 00:00 UTC 复核。最近一次定时运行 `50773824741` 于 `2026-12-21T09:49:43Z` 创建，
+      `master@8188156`，结论为 `failure`。变异测试 patch-guard、ratelimit、concurrency、
+      core-security 四个分片均为 `success`，`image-signing` 按门控跳过。
+      `quality` 的 Pytest 步骤失败。用 `gh run view -R kwny-io/warden-agent 50773824741
+      --job 156682824110 --log-failed` 核到两项失败，分别涉及三条历史 CI 证据复核逾期及本表两条触发器复核逾期。
 
   - workflow: delivery-audit.yml
     kind: schedule
@@ -273,8 +272,8 @@ triggers:
       而「最近一次 completed run」还可能取到**别的提交、别的事件**（周一 03:00 那条 `schedule`）。
       这条 cron 是目前唯一会**主动**把交付面的红说出来的东西（开/更新 issue，`issues: write`）。
     expected_cadence_days: 1
-    last_observed_fire: 2026-10-17
-    last_checked: 2026-10-17
+    last_observed_fire: 2026-12-27
+    last_checked: 2026-12-28
     first_possible_fire: 2026-10-17
     root_cause: >
       2026-10-17 实测：**它一次都没响过，而且现在仍然响不了**——决定性证据是「默认分支上注册了哪些 workflow」：
@@ -303,9 +302,11 @@ triggers:
       代价（重要）：在那之前**连 `workflow_dispatch` 也用不了**——dispatch 同样要求文件已在默认分支上
       ⇒ 想立刻验证只能本地跑（已实测：`python scripts/delivery_audit.py --branch <分支>`）。
     how_to_verify: >
-      `gh run list --workflow=delivery-audit.yml --limit 5`（0 条 = 还没响过）；
-      再 `gh workflow list --all` 看它在不在默认分支上（不在就不可能响）。
-    review_by: 2026-11-16
+      用 `gh run list -R kwny-io/warden-agent --workflow delivery-audit.yml --event schedule
+      --limit 10 --json databaseId,createdAt,headBranch,headSha,status,conclusion` 核实调度。
+      用 `gh run view -R kwny-io/warden-agent RUN_ID --log-failed` 核实审计对象，
+      对找不到的推送按分支、事件和完整提交号另查。下次复核覆盖 2026-12-28 06:00 UTC 的调度。
+    review_by: 2026-12-29
     added: 2026-10-16
     evidence: >
       2026-10-16 对本机工作树实跑（真 API，非模拟）：`--branch dev` ⇒ 2 项红
@@ -321,3 +322,11 @@ triggers:
       是它如实报出交付面是红的（`dev@f6bcd50` 红）——审计装置首次真响就命中真问题。
       教训（值得写成判据）：`gh run list` 说「0 条」只能证明「到那一刻为止没响过」，
       不能证明「不可能响」；把「不可能」写进台账前，先复核它的前提条件是否当天已经变了。
+      2026-12-28 00:00 UTC 复核。最近一次定时运行 `52109401774` 于 `2026-12-27T12:35:35Z` 创建，
+      `master@8188156`，结论为 `failure`。`audit` 作业 `161128634293` 的日志显示
+      `dev@8188156` 通过，审计在最近 20 次运行中未找到 `master@8188156` 已完成的推送运行。
+      另查 `gh run list -R kwny-io/warden-agent --branch master --event push
+      --commit 81881564207667817b732786449092dfd222eacb --limit 3
+      --json databaseId,headSha,createdAt,status,conclusion`，同一提交的推送运行 `40077091428`
+      于 `2026-10-24T08:11:54Z` 创建并通过。审计查询窗口漏掉了这次推送。
+      该证据仅适用于当时的 `8188156`，不代表后续提交通过。
