@@ -487,6 +487,8 @@ problem+json 统一错误码（限流 429 附 `Retry-After`）。
 
 第八阶段的 `warden finance-books` 支持总账和三大报表、往来核销、固定资产、薪资计划和规则回放。参见[使用指南](./docs/finance-phase8.md)和[联合验收](./docs/finance-phase8-acceptance.md)。
 
+第十阶段提供统一财务管理后台。运行 `warden finance-console --demo`，在本机打开演示账套。参见[后台操作指南](./docs/finance-phase10.md)、[验收记录](./docs/finance-phase10-acceptance.md)和[待办清单](./docs/finance-backlog.md)。
+
 第九阶段新增离线成本核算、部门预算、智能审计、整改工单与预测。参见[操作指南](./docs/finance-phase9.md)、[联合验收](./docs/finance-phase9-acceptance.md)和[待办清单](./docs/finance-backlog.md)。
 
 第七阶段新增 PostgreSQL 账套、SQLite 迁移、分页增量和加密归档。参见[使用指南](./docs/finance-phase7.md)、[验收报告](./docs/finance-phase7-acceptance.md)及[财务待办](./docs/finance-backlog.md)。

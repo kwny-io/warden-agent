@@ -13,6 +13,7 @@
   warden finance --excel <表.xlsx>   自动识别工作表并生成本地报告
   warden payroll --help             本地工资批次、审批与独立银行回单对账
   warden ledger --help              本地凭证、月报、月结与审计
+  warden finance-console --demo     统一财务管理后台（本机模拟账套）
   warden finance-books --help       总账、三大报表、往来、资产、薪资计划和规则
   warden finance-archive --help     加密归档、核查与离线提取
   warden finance-pg --help          PostgreSQL 财务账套初始化、迁移与并行服务
@@ -310,6 +311,12 @@ def _cmd_finance_ops(args: argparse.Namespace) -> None:
     from warden_agent.finance.ops_cli import run_ops
 
     run_ops(args)
+
+
+def _cmd_finance_console(args: argparse.Namespace) -> None:
+    from warden_agent.finance.console_server import run_console
+
+    run_console(args)
 
 
 def _cmd_finance_books(args: argparse.Namespace) -> None:
@@ -946,6 +953,7 @@ def _build_parser() -> argparse.ArgumentParser:
     finance.set_defaults(func=_cmd_finance)
 
     from warden_agent.finance.books_cli import configure_books
+    from warden_agent.finance.console_server import configure_console
     from warden_agent.finance.ha_archive import configure_archive
     from warden_agent.finance.ha_cli import configure_ha
     from warden_agent.finance.journal_cli import configure_ledger
@@ -977,6 +985,10 @@ def _build_parser() -> argparse.ArgumentParser:
     payroll = sub.add_parser("payroll", help="本地工资批次、审批与独立银行回单对账")
     configure_payroll(payroll)
     payroll.set_defaults(func=_cmd_payroll)
+
+    console = sub.add_parser("finance-console", help="本机财务管理后台")
+    configure_console(console)
+    console.set_defaults(func=_cmd_finance_console)
 
     books = sub.add_parser("finance-books", help="总账、三大报表、业务核算和规则回放")
     configure_books(books)

@@ -2,6 +2,8 @@
 
 使用已认证的账套生成总账、三大报表，处理往来、资产、薪资计划或规则回放，见[第八阶段操作指南](finance-phase8.md)和[联合验收](finance-phase8-acceptance.md)。
 
+第十阶段提供统一财务管理后台。运行 `warden finance-console --demo`，在本机打开演示账套。参见[后台操作指南](finance-phase10.md)、[验收记录](finance-phase10-acceptance.md)和[待办清单](finance-backlog.md)。
+
 第九阶段新增离线成本核算、部门预算、智能审计、整改工单与预测。参见[操作指南](finance-phase9.md)、[联合验收](finance-phase9-acceptance.md)和[待办清单](finance-backlog.md)。
 
 `warden finance` 在进程内使用 Warden 会话、策略检查和只读工具。它不需要启动 HTTP 服务或数据库，不调用模型 API。已配置在线模型时也可以单独使用。普通的 `warden chat` 和网页聊天仍走原来的模型配置，**请用专用入口处理账表**。

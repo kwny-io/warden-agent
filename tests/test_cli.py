@@ -22,6 +22,7 @@ _EXPECTED = {
     "payroll": "_cmd_payroll",
     "ledger": "_cmd_ledger",
     "finance-books": "_cmd_finance_books",
+    "finance-console": "_cmd_finance_console",
     "finance-ha": "_cmd_finance_ha",
     "finance-pg": "_cmd_finance_pg",
     "finance-archive": "_cmd_finance_archive",

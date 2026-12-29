@@ -196,8 +196,8 @@ triggers:
     # or your spending limit needs to be increased`——私有仓 2000 分钟/月的配额用尽。
     # 这条要留的原样事实是：**cron 会被求值 ≠ cron 的结论可信**。原先 `last_observed_fire: never`
     # 会让下一个人以为「还没等到机会」，于是往默认分支上再修一遍——白做。
-    last_observed_fire: 2026-12-21
-    last_checked: 2026-12-28
+    last_observed_fire: 2026-12-28
+    last_checked: 2026-12-29
     first_possible_fire: 2026-10-19
     root_cause: >
       第八十五批订正（2026-10-15 实测）：**原来那句「永远不会被求值」已不成立，不要照着它动手。**
@@ -219,12 +219,13 @@ triggers:
     unblock: >
       默认分支 `master` 已包含定时工作流。原先建议的改默认分支或手动同步调度配置均已无需执行。
       2026-10-19 首次调度，2026-12-21 已有四个变异测试分片均通过的证据。
-      下次复核在 2026-12-28 03:00 UTC 的调度窗口后进行，留出排队时间，并复查质量检查结果。
+      下次复核在 2027-01-04 03:00 UTC 的调度窗口后进行，留出排队时间，
+      并从 quality 日志核对实际检出的 dev 提交和 Pytest 结果。
     how_to_verify: >-
       用 `gh run list -R kwny-io/warden-agent --workflow ci.yml --event schedule --limit 10
       --json databaseId,createdAt,headBranch,headSha,status,conclusion` 核对触发时间和结论。
       用 `gh run view -R kwny-io/warden-agent RUN_ID --json jobs` 查看各分片及失败步骤。
-    review_by: 2026-12-29
+    review_by: 2027-01-05
     added: 2026-09-22
     evidence: >
       2026-10-07 实测（全部命令可复现）：全仓 run 按事件分组 = {dynamic: 1, push: 66, workflow_dispatch: 2}
@@ -259,6 +260,12 @@ triggers:
       core-security 四个分片均为 `success`，`image-signing` 按门控跳过。
       `quality` 的 Pytest 步骤失败。用 `gh run view -R kwny-io/warden-agent 50773824741
       --job 156682824110 --log-failed` 核到两项失败，分别涉及三条历史 CI 证据复核逾期及本表两条触发器复核逾期。
+      2026-12-29 UTC 复核。定时运行 `52276114400` 于 `2026-12-28T10:29:33Z` 创建，
+      触发提交为 `master@3b3d4e7`，结论为 `failure`。四个变异测试分片全部成功，镜像签名按条件跳过。
+      `gh run view -R kwny-io/warden-agent 52276114400 --job 161664706348 --log` 显示
+      quality 作业按定时配置检出了 `dev@81881564207667817b732786449092dfd222eacb`。
+      该版本三条历史交付记录和两条定时任务的复核期限过期，Pytest 报告 2 项失败。
+      仅更新 master 不会更新该定时作业检出的 dev 版本。
 
   - workflow: delivery-audit.yml
     kind: schedule
@@ -272,8 +279,8 @@ triggers:
       而「最近一次 completed run」还可能取到**别的提交、别的事件**（周一 03:00 那条 `schedule`）。
       这条 cron 是目前唯一会**主动**把交付面的红说出来的东西（开/更新 issue，`issues: write`）。
     expected_cadence_days: 1
-    last_observed_fire: 2026-12-27
-    last_checked: 2026-12-28
+    last_observed_fire: 2026-12-28
+    last_checked: 2026-12-29
     first_possible_fire: 2026-10-17
     root_cause: >
       2026-10-17 实测：**它一次都没响过，而且现在仍然响不了**——决定性证据是「默认分支上注册了哪些 workflow」：
@@ -305,8 +312,9 @@ triggers:
       用 `gh run list -R kwny-io/warden-agent --workflow delivery-audit.yml --event schedule
       --limit 10 --json databaseId,createdAt,headBranch,headSha,status,conclusion` 核实调度。
       用 `gh run view -R kwny-io/warden-agent RUN_ID --log-failed` 核实审计对象，
-      对找不到的推送按分支、事件和完整提交号另查。下次复核覆盖 2026-12-28 06:00 UTC 的调度。
-    review_by: 2026-12-29
+      对找不到的推送按分支、事件和完整提交号另查。下次复核覆盖 2026-12-29 06:00 UTC 的调度。
+      成功运行用 `--log` 核实两个分支实际审计的提交号。
+    review_by: 2026-12-30
     added: 2026-10-16
     evidence: >
       2026-10-16 对本机工作树实跑（真 API，非模拟）：`--branch dev` ⇒ 2 项红
@@ -330,3 +338,7 @@ triggers:
       --json databaseId,headSha,createdAt,status,conclusion`，同一提交的推送运行 `40077091428`
       于 `2026-10-24T08:11:54Z` 创建并通过。审计查询窗口漏掉了这次推送。
       该证据仅适用于当时的 `8188156`，不代表后续提交通过。
+      2026-12-29 UTC 复核。最近的定时审计 `52326084780` 于 `2026-12-28T15:28:09Z`
+      创建，`master@3b3d4e7`，结论为 `success`。audit 作业 `161832844840` 的日志显示，
+      `dev@8188156` 的推送 `40077091382` 和 `master@3b3d4e7` 的推送 `52192741406` 均通过。
+      该审计分别核验两个分支的当前提交，同一提交的双分支取证仍有缺口。

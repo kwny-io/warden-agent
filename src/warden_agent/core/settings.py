@@ -225,7 +225,8 @@ ENV_SPECS: tuple[EnvSpec, ...] = (
     ),
     EnvSpec(
         "WARDEN_FINANCE_PG_DSN", "财务账套的 PostgreSQL 连接串或 libpq 服务配置",
-        "finance/pg_cli.py", ("finance/pg_cli.py", "finance/books_cli.py"),
+        "finance/pg_cli.py",
+        ("finance/pg_cli.py", "finance/books_cli.py", "finance/console_server.py"),
         sensitive=True,
         note="财务数据库管理命令和指定 PostgreSQL 模式的核算命令共用。"
              "连接串可能含口令，须安全注入，禁止写入日志。",

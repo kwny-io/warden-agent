@@ -284,6 +284,8 @@ class BooksService:
                 "历史校验": "档案摘要一致",
                 "结果": item["result"],
             }
+        if kind in {"proposal", "withdrawal", "stockbook"}:
+            raise ValueError("请通过财务后台的审批工作台或分仓库存查看此类档案")
         if kind in {"case", "audit", "model"}:
             raise ValueError("请使用专用审计或模型查询入口")
         if kind == "policy":
@@ -457,6 +459,22 @@ class BooksService:
             raise ValueError("缺少有效预览或数据已变化，请重新预览")
         if decision == "block":
             raise ValueError("账套规则禁止确认")
+        # 复核仅对最后一次送审有效。撤回后重送相同原单也要重新复核。
+        request = max(
+            (
+                seq
+                for seq, item in self.records.items()
+                if item["kind"] == "proposal" and item["digest"] == confirmation
+            ),
+            default=0,
+        )
+        if request:
+            if any(
+                item["kind"] == "withdrawal" and item["target"] == request
+                for item in self.records.values()
+            ):
+                raise ValueError("该单据已撤回，请重新送审")
+            events = [e for e in events if e["seq"] > request]
         if action == "review":
             self.journal._record(month, digest, "book_review", evidence=confirmation)
             return {**info, "复核通过": True, "计划": plan}
